@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Présence – Les Lucioles MK</title>
+<style>
+  :root {
+    --bg-top: #15405a;
+    --bg-mid: #0c2233;
+    --bg-bottom: #081824;
+    --card: #0e1e2b;
+    --field: #0a1722;
+    --line: rgba(255, 255, 255, .14);
+    --gold: #f2b84b;
+    --gold-deep: #e0a03a;
+    --mint: #5ee0c0;
+    --navy: #12293b;
+    --text: #f3f7fa;
+    --muted: #9db0bf;
+    --danger: #ff7a7a;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg-bottom); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
+    background-attachment: fixed;
+  }
+  main { max-width: 460px; margin: 0 auto; padding: 28px 18px 48px; }
+
+  header { text-align: center; margin-bottom: 22px; }
+  .luciole {
+    width: 14px; height: 14px; margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px 3px rgba(242, 184, 75, .65), 0 0 28px 10px rgba(242, 184, 75, .25);
+  }
+  h1 {
+    margin: 0;
+    font: 600 30px/1.15 Georgia, "Times New Roman", serif;
+    letter-spacing: .2px;
+  }
+  .date { margin: 6px 0 0; color: var(--muted); text-transform: capitalize; }
+
+  .carte {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 18px;
+  }
+  label { display: block; margin: 0 0 6px; font-weight: 600; }
+  .aide { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  .champ { margin-bottom: 20px; }
+
+  select, input {
+    width: 100%;
+    min-height: 50px;
+    padding: 10px 14px;
+    color: var(--text);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font: inherit;
+    font-size: 16px; /* évite le zoom automatique sur iPhone */
+  }
+  select:focus-visible, input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .test {
+    margin: 0 0 20px;
+    padding: 14px 14px 16px;
+    border: 1px solid rgba(242, 184, 75, .5);
+    border-radius: 14px;
+    background: rgba(242, 184, 75, .07);
+  }
+  .test h2 { margin: 0 0 10px; font: 600 18px/1.3 Georgia, "Times New Roman", serif; color: var(--gold); }
+  .test .champ { margin-bottom: 0; }
+
+  button {
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    border-radius: 14px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--navy);
+    background: linear-gradient(180deg, #fad27a, var(--gold-deep));
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  button.secondaire {
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--line);
+  }
+
+  .erreur { margin: 0 0 16px; color: var(--danger); font-weight: 600; }
+
+  .message { text-align: center; }
+  .message h2 { margin: 0 0 8px; font: 600 22px/1.25 Georgia, "Times New Roman", serif; }
+  .message p { margin: 0; color: var(--muted); }
+
+  #fini ul { list-style: none; margin: 0 0 20px; padding: 0; }
+  #fini li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  #fini li:last-child { border-bottom: 0; }
+  #fini .ok { color: var(--mint); font-weight: 700; }
+  #fini h2 { margin: 0 0 6px; font: 600 24px/1.2 Georgia, "Times New Roman", serif; }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="luciole" aria-hidden="true"></div>
+    <h1>Les Lucioles MK</h1>
+    <p class="date" id="date"></p>
+  </header>
+
+  <section id="chargement" class="carte message">
+    <p>Chargement…</p>
+  </section>
+
+  <section id="ferme" class="carte message" hidden>
+    <h2>Lien indisponible</h2>
+    <p id="ferme-msg"></p>
+  </section>
+
+  <form id="form" class="carte" hidden novalidate>
+    <div class="champ">
+      <label for="nom">Ton nom</label>
+      <select id="nom" required>
+        <option value="" selected disabled>Choisis ton nom dans la liste</option>
+      </select>
+    </div>
+
+    <div class="champ">
+      <label for="heure">Heure d’arrivée</label>
+      <input id="heure" type="time" required>
+      <p class="aide">Mets l’heure à laquelle tu es arrivé(e) aujourd’hui.</p>
+    </div>
+
+    <div class="test" id="bloc-test" hidden>
+      <h2 id="test-titre"></h2>
+      <div class="champ">
+        <label for="note">Ta note</label>
+        <input id="note" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex : 14,5">
+        <p class="aide">Laisse vide si tu n’as pas encore composé. Une fois envoyée, ta note ne peut plus être modifiée ici.</p>
+      </div>
+    </div>
+
+    <p class="erreur" id="erreur" role="alert" hidden></p>
+    <button type="submit" id="envoyer">Envoyer</button>
+  </form>
+
+  <section id="fini" class="carte" hidden>
+    <h2>C’est enregistré</h2>
+    <ul id="resume"></ul>
+    <button type="button" class="secondaire" id="retour">Nouvelle saisie</button>
+  </section>
+</main>
+
+<script>
+  // Mêmes valeurs que dans l'appli (la clé "publishable" est faite pour être publique).
+  const SUPABASE_URL = 'https://kzrpmgvgqjqtlyrtqmps.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_QuiwmTfjGYpp-3YzkJuGIA_vGiDY7Ec';
+
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmt = (n) => String(Number(n)).replace('.', ',');
+  const code = new URLSearchParams(location.search).get('s');
+  let seance = null;
+
+  function montrer(nom) {
+    for (const id of ['chargement', 'ferme', 'form', 'fini']) $(id).hidden = id !== nom;
+  }
+
+  function fermer(message) {
+    $('ferme-msg').textContent = message;
+    montrer('ferme');
+  }
+
+  function erreur(message) {
+    $('erreur').textContent = message;
+    $('erreur').hidden = false;
+  }
+
+  async function rpc(nom, args) {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + nom, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args)
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }
+
+  function heureAffichee(h) {
+    return h.slice(0, 2) + 'h' + h.slice(3, 5);
+  }
+
+  async function charger() {
+    if (!code) {
+      return fermer('Ce lien est incomplet. Demande le lien complet à ton moniteur.');
+    }
+    try {
+      seance = await rpc('seance_publique', { p_code: code });
+    } catch (e) {
+      return fermer('Connexion impossible. Vérifie ton réseau puis recharge la page.');
+    }
+    if (!seance) {
+      return fermer('Ce lien n’est plus ouvert ou ne correspond pas à la séance d’aujourd’hui. Demande le nouveau lien à ton moniteur.');
+    }
+
+    $('date').textContent = new Date(seance.date + 'T12:00:00').toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    const liste = $('nom');
+    for (const c of seance.candidats) {
+      const o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = c.nom + ' ' + c.prenom;
+      liste.appendChild(o);
+    }
+
+    const now = new Date();
+    $('heure').value = pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+    if (seance.test_type) {
+      $('test-titre').textContent = seance.test_libelle + ', sur ' + fmt(seance.test_sur);
+      $('bloc-test').hidden = false;
+    }
+    montrer('form');
+  }
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('erreur').hidden = true;
+
+    const id = $('nom').value;
+    const heure = $('heure').value;
+    if (!id) return erreur('Choisis ton nom dans la liste.');
+    if (!heure) return erreur('Indique ton heure d’arrivée.');
+
+    let note = null;
+    if (seance.test_type) {
+      const brut = $('note').value.trim().replace(',', '.');
+      if (brut !== '') {
+        note = Number(brut);
+        if (!Number.isFinite(note) || note < 0 || note > Number(seance.test_sur)) {
+          return erreur('La note doit être comprise entre 0 et ' + fmt(seance.test_sur) + '.');
+        }
+        if (!confirm('Envoyer la note ' + fmt(note) + '/' + fmt(seance.test_sur) + ' ? Tu ne pourras plus la modifier.')) {
+          return;
+        }
+      }
+    }
+
+    $('envoyer').disabled = true;
+    let r;
+    try {
+      r = await rpc('pointer', { p_code: code, p_candidat: id, p_heure: heure + ':00', p_note: note });
+    } catch (err) {
+      $('envoyer').disabled = false;
+      return erreur('Envoi impossible. Vérifie ton réseau et réessaie.');
+    }
+    $('envoyer').disabled = false;
+
+    if (r && r.erreur) {
+      const messages = {
+        ferme: 'Ce lien n’est plus ouvert. Demande le nouveau lien à ton moniteur.',
+        inconnu: 'Ton nom n’est pas reconnu. Préviens ton moniteur.',
+        heure: 'L’heure d’arrivée ne peut pas être dans le futur.',
+        note: 'Cette note n’est pas acceptée. Vérifie-la ou préviens ton moniteur.'
+      };
+      return erreur(messages[r.erreur] || 'Une erreur est survenue. Réessaie.');
+    }
+
+    const resume = $('resume');
+    resume.replaceChildren();
+    const ligne = (texte, ok) => {
+      const li = document.createElement('li');
+      if (ok) li.className = 'ok';
+      li.textContent = texte;
+      resume.appendChild(li);
+    };
+
+    ligne(r.presence === 'ok'
+      ? 'Présence enregistrée à ' + heureAffichee(r.heure) + '.'
+      : 'Tu étais déjà pointé(e) à ' + heureAffichee(r.heure) + '.', r.presence === 'ok');
+
+    if (r.note === 'ok') ligne('Ta note ' + fmt(note) + '/' + fmt(seance.test_sur) + ' est enregistrée.', true);
+    if (r.note === 'deja') ligne('Ta note était déjà enregistrée. Pour la corriger, préviens ton moniteur.', false);
+
+    montrer('fini');
+  });
+
+  $('retour').addEventListener('click', () => location.reload());
+
+  charger();
+</script>
+</body>
+</html>
